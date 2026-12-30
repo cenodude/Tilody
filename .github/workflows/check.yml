@@ -1,0 +1,19 @@
+# Copyright (c) 2026-2027 Cenodude (https://github.com/cenodude/Tilody)
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: for f in extension/js/*.js extension/background.js; do node --check "$f"; done
+      - run: node --test "tests/*.test.js"
+      - run: python3 scripts/build.py
