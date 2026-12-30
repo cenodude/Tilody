@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.8
+
+- New name and description in the Chrome Web Store, so people looking for Home Assistant can find it.
+
 ## 3.0.7
 
 - About page in the settings.
