@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Copyright (c) 2026-2027 Cenodude (https://github.com/cenodude/Tilody) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>New tab</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/elements.css">
+<script src="js/boot.js"></script>
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/photos.js">
+<link rel="modulepreload" href="js/opt.js">
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/editor.js">
+<link rel="modulepreload" href="js/icons.js">
+<link rel="modulepreload" href="js/images.js">
+<link rel="modulepreload" href="js/status.js">
+<link rel="modulepreload" href="js/lab.js">
+<link rel="modulepreload" href="js/weather.js">
+<link rel="modulepreload" href="js/pad.js">
+<link rel="modulepreload" href="js/widgets.js">
+<link rel="modulepreload" href="js/homeassistant.js">
+<link rel="modulepreload" href="js/ha-live.js">
+<link rel="modulepreload" href="js/formula.js">
+<link rel="modulepreload" href="js/art.js">
+<link rel="modulepreload" href="js/fx.js">
+<link rel="modulepreload" href="js/elements.js">
+<link rel="modulepreload" href="js/background-image.js">
+<link rel="modulepreload" href="js/jobs.js">
+<link rel="modulepreload" href="js/sync.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/backup.js">
+<link rel="modulepreload" href="js/timer.js">
+</head>
+<body>
+<div id="bg"><div id="bg-photo"></div><div id="bg-art"></div></div><div id="dim"></div>
+<nav id="spaces"></nav>
+<header id="corner"></header>
+<main id="stage">
+  <div id="wrap">
+    <div id="top">
+      <div id="clock" data-part="clock"><time id="time"></time></div>
+      <div id="date" data-part="date"><span id="weekday"></span><span id="day"></span></div>
+      <div id="weather" data-part="weather" hidden></div><div id="solar" data-part="solar" hidden></div>
+      <div id="bar" class="zone" data-part="bar" data-zone="bar" hidden></div>
+      <form id="search" data-part="search" role="search" autocomplete="off"></form>
+    </div>
+    <div id="grid" class="grid" role="list"></div>
+  </div>
+  <nav id="dots"></nav>
+</main>
+<div id="foot" class="zone" data-zone="foot" hidden></div>
+<div id="credit"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

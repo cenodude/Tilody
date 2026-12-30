@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "short_name": "Tilody",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "version": "3.0.7",
+  "minimum_chrome_version": "120",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4IJVrDWMOdgYouh2EDDA8HkBtSnT2VVrvsUxRfy2xWu6DK6url1pJMllfksjujYVbrQdU6eIipTvAw4bsS3WBQKEB3xtIA0s50fOLGOxt4IIniufPdRuaIJMm5eQW+atbJemLooy/Jfz8mFHD7AoVrAFBILrX4DJZOM6JbhmYm6PLVpSKoPSsXOgDWaF6bqpkwTQ9rN83SlkneCKCbXsiYyA6q6bztRRcMdcrDxQc+pqJnCcIYgQvHmE+nOFLshGkz3AHGgorRPumeckMkmJ0BfHF9VneD3d/hFGMr16Qowhd6ijQ2/2BJydibRnUIltDCMVVgszEcg3z3nntjatnQIDAQAB",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "__MSG_action__"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "favicon",
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "search",
+    "identity",
+    "alarms"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "optional_permissions": [
+    "bookmarks",
+    "tabs",
+    "notifications"
+  ]
+}
