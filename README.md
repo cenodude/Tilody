@@ -82,7 +82,7 @@ There's more in the [install guide](docs/install.md), such as moving to another 
 
 Everything lives in your own browser. There's no server, no account and no tracking. Keys for Home Assistant and the rest stay on that computer and are never synced or exported, but they are stored unencrypted, so use a token from an account without admin rights.
 
-Sync through your own Google Drive is built in, but for now it only works for accounts I've added by hand. More in the [privacy policy](PRIVACY.md).
+If you want the same page on more computers, sign in with Google under Settings > Data. It syncs through a hidden folder in your own Google Drive and stays off until you turn it on. More in the [privacy policy](PRIVACY.md).
 
 ## Building it yourself
 
