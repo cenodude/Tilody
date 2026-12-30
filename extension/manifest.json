@@ -4,7 +4,7 @@
   "short_name": "Tilody",
   "description": "__MSG_description__",
   "default_locale": "en",
-  "version": "3.0.7",
+  "version": "3.0.8",
   "minimum_chrome_version": "120",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4IJVrDWMOdgYouh2EDDA8HkBtSnT2VVrvsUxRfy2xWu6DK6url1pJMllfksjujYVbrQdU6eIipTvAw4bsS3WBQKEB3xtIA0s50fOLGOxt4IIniufPdRuaIJMm5eQW+atbJemLooy/Jfz8mFHD7AoVrAFBILrX4DJZOM6JbhmYm6PLVpSKoPSsXOgDWaF6bqpkwTQ9rN83SlkneCKCbXsiYyA6q6bztRRcMdcrDxQc+pqJnCcIYgQvHmE+nOFLshGkz3AHGgorRPumeckMkmJ0BfHF9VneD3d/hFGMr16Qowhd6ijQ2/2BJydibRnUIltDCMVVgszEcg3z3nntjatnQIDAQAB",
   "chrome_url_overrides": {
