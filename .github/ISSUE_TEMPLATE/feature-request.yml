@@ -1,0 +1,9 @@
+# Copyright (c) 2026-2027 Cenodude (https://github.com/cenodude/Tilody)
+name: Idea
+description: Something you're missing.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: What would you like to do?, description: What you want to get done says more than how it should look.}
+    validations: {required: true}
