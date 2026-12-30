@@ -1,0 +1,106 @@
+<p align="center"><img src="docs/images/icon.png" width="96" alt="Tilody icon"></p>
+
+<h1 align="center">Tilody</h1>
+
+<p align="center">A new tab page for Chrome with your shortcuts, folders and Home Assistant devices.</p>
+
+<p align="center">
+  <a href="docs/install.md">Install</a> ·
+  <a href="docs/home-lab.md">Home lab</a> ·
+  <a href="docs/customise.md">Customise</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="PRIVACY.md">Privacy</a>
+</p>
+
+![Tilody with people, solar and lights in the bar, a TV widget, light switches and app icons](docs/images/home.webp)
+
+Tilody started as my own take on Infinity New Tab: my shortcuts, my icons, no clutter. Then Home Assistant came in, and it kept growing from there.
+
+You can use it as a plain page with shortcuts. If you run Home Assistant, Sonarr or something similar at home, it does a lot more.
+
+> **Coming to the Chrome Web Store soon.** Until then you can load it yourself in developer mode. It takes about two minutes, see [Install](#install).
+
+## Moving things around
+
+Everything stays locked until you press the pencil. After that you can drag, resize and restyle whatever you see, and drop things into the bar next to the clock. Made a mess? Cancel puts it all back.
+
+![Dragging a weather widget into the bar, moving an icon, deleting one and bringing it back](docs/images/moving.gif)
+
+Tap an element while editing to change its text, colours and what a tap does. You can also add rules, like "turn red when the battery is below 15%".
+
+![Edit mode with the settings panel open for one element](docs/images/edit.webp)
+
+## Home Assistant
+
+Connect it once and pick your devices from real widgets, sorted by kind and by room. The preview on the right shows what you'll get before you add anything.
+
+![Choosing Home Assistant devices from a gallery of widgets with a live preview](docs/images/gallery.webp)
+
+- Changes come in live. Switch a lamp at the wall and the tile follows.
+- Already have a dashboard? Tilody can copy its names, headings and icons into a new space.
+- Locks and alarms are view only. Garage doors and gates ask before they move.
+
+## Films, series and downloads
+
+Tilody also talks to Tautulli, SABnzbd, qBittorrent, Seerr, Sonarr, Radarr and Uptime Kuma. That gives you posters of what's coming up, what's playing on Plex, download speeds and which services are down.
+
+![Posters of upcoming films next to a TV widget](docs/images/posters.webp)
+
+## Styles
+
+There are five to start from: Glass, Night, Clear, Bold and Paper. Change one until you like it and save it as your own. The eleven backgrounds are included, or you can use your own photos.
+
+![The same page in all five styles](docs/images/styles.webp)
+
+## Also in there
+
+- Spaces, so work and home each get their own page.
+- Folders, search, weather, tasks, notes and a focus timer.
+- Import from Infinity New Tab, your bookmarks or your open tabs.
+- Export, import and restore points.
+- Swiping and dragging on a touchscreen.
+- English and Dutch.
+
+## Install
+
+Tilody will be in the Chrome Web Store soon. For now you install it in developer mode. That works in Chrome 120 or newer, and in Edge and Brave.
+
+1. **Download** the latest `tilody` zip from [Releases](https://github.com/cenodude/Tilody/releases). Take the one without `store` in the name.
+2. **Unzip it** and put the `tilody` folder somewhere it can stay. The browser loads it from there every time, so not in Downloads.
+3. **Open the extensions page:** `chrome://extensions`, `edge://extensions` or `brave://extensions`.
+4. **Turn on Developer mode** with the switch at the top right.
+5. **Click Load unpacked** and pick the `tilody` folder, the one with `manifest.json` in it.
+6. **Open a new tab.** If your browser asks whether you want to keep the change, say yes.
+
+Still see your old new tab page? Turn off other new tab extensions, only one can be active.
+
+**Updating:** replace the files in that same folder and click the reload arrow on the Tilody card. Your page stays as it was. This version doesn't update itself, the one from the store will.
+
+There's more in the [install guide](docs/install.md), such as moving to another computer.
+
+## Your data
+
+Everything lives in your own browser. There's no server, no account and no tracking. Keys for Home Assistant and the rest stay on that computer and are never synced or exported, but they are stored unencrypted, so use a token from an account without admin rights.
+
+Sync through your own Google Drive is built in, but for now it only works for accounts I've added by hand. More in the [privacy policy](PRIVACY.md).
+
+## Building it yourself
+
+There's no build step or framework. Load the `extension` folder straight into Chrome and reload after a change.
+
+```bash
+node --test "tests/*.test.js"       # checks the formulas and the code view
+python3 scripts/build.py  # makes the zips in dist/
+```
+
+Found a bug or missing something? [Open an issue](https://github.com/cenodude/Tilody/issues).
+
+## Disclaimer
+
+Tilody is an independent project. It isn't part of Home Assistant, Plex, Google or any other service it connects to, and their names and logos belong to them.
+
+You use it as it is, without any warranty. Don't rely on it for your safety: check locks and alarms in their own app.
+
+## Licence
+
+[AGPL-3.0](LICENSE). Icons, fonts and other people's work are listed in [CREDITS.md](CREDITS.md).
