@@ -1,1 +1,11 @@
-{"name": {"message": "Tilody – Snelkoppelingen op je nieuwe tab"}, "description": {"message": "Een rustige nieuwe tab met je eigen snelkoppelingen, mooie iconen en mappen."}, "action": {"message": "Toevoegen aan Tilody"}}
+{
+  "name": {
+    "message": "Tilody – Nieuwe tab voor Home Assistant en links"
+  },
+  "description": {
+    "message": "Je eigen nieuwe tabblad met snelkoppelingen, mappen en live Home Assistant-widgets voor licht, klimaat, media en energie."
+  },
+  "action": {
+    "message": "Toevoegen aan Tilody"
+  }
+}
