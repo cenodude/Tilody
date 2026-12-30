@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Copyright (c) 2026-2027 Cenodude (https://github.com/cenodude/Tilody) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Tilody</title>
+<meta name="description" content="A new tab page for Chrome with your shortcuts, folders and Home Assistant devices.">
+<link rel="icon" href="images/icon.png">
+<style>
+@font-face{font-family:Bricolage;src:url(fonts/bricolage.woff2);font-weight:200 800}@font-face{font-family:Figtree;src:url(fonts/figtree.woff2);font-weight:300 900}
+:root{color-scheme:dark;--bg:#15121f;--ink:#f3f0f8;--soft:#b9b4c9;--line:#353047;--link:#ff9478}*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif}
+a{color:var(--link)}h1,h2{font-family:Bricolage,sans-serif;line-height:1.1;text-wrap:balance}img{max-width:100%;height:auto;display:block}header,main,footer{max-width:1120px;margin:0 auto;padding:0 24px}
+header{padding-top:64px;display:grid;grid-template-columns:auto 1fr;gap:4px 22px;align-items:center}header img{width:76px;grid-row:1/3}h1{font-size:46px;margin:0}header p{margin:0;font-size:20px;color:var(--soft);max-width:44ch}
+.hero{margin:40px 0 20px}.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:64px}.btn{background:var(--link);color:#23130e;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:14px}.btn:hover{background:#ffac95}
+section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center;margin-bottom:72px}section:nth-of-type(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}section:nth-of-type(even)>div{order:2}section h2{font-size:28px;margin:0 0 10px}section p{margin:0;color:var(--soft);max-width:46ch}
+footer{border-top:1px solid var(--line);padding-block:24px 48px;color:var(--soft);font-size:15px}footer p{margin:0 0 8px}.text{max-width:720px;padding-top:48px}.text h1{font-size:38px}.text h2{font-size:22px;margin:36px 0 8px}.text li{margin-bottom:8px}.date{color:var(--soft)}dt{font-weight:700;padding-top:14px;border-top:1px solid var(--line)}dd{margin:2px 0 14px}
+@media(max-width:760px){section:nth-of-type(even){grid-template-columns:1fr}header{padding-top:36px}h1{font-size:36px}header p{font-size:18px}section,section:nth-of-type(even){grid-template-columns:1fr;gap:18px}section:nth-of-type(even)>div{order:0}}
+</style>
+</head>
+<body>
+<header><img src="images/icon.png" alt=""><h1>Tilody</h1><p>A new tab page for Chrome with your shortcuts, folders and Home Assistant devices.</p></header>
+<main>
+<img class="hero" src="images/home.webp" alt="Tilody with people, solar and lights in the bar, a TV widget, light switches and app icons">
+<div class="act"><a class="btn" href="https://github.com/cenodude/Tilody#install">Install Tilody</a><span>Coming to the Chrome Web Store soon.</span></div>
+<section><div><h2>Put things where you want them</h2><p>Press the pencil and drag, resize or restyle anything on the page. Drop it in the bar next to the clock if you like. Cancel puts it all back.</p></div><img src="images/moving.gif" alt="Dragging a weather widget into the bar and moving an icon" loading="lazy"></section>
+<section><div><h2>Your home on your start page</h2><p>Pick Home Assistant devices from real widgets and see how they look before you add them. Changes come in live. Locks and alarms are view only.</p></div><img src="images/gallery.webp" alt="Choosing Home Assistant devices from a gallery" loading="lazy"></section>
+<section><div><h2>Five styles to start from</h2><p>Change one until you like it and save it as your own.</p></div><img src="images/styles.webp" alt="The same page in five styles" loading="lazy"></section>
+<section><div><h2>Your data stays yours</h2><p>Everything lives in your own browser. No server and no tracking. If you sign in with Google, Tilody keeps a copy in a hidden folder in your own Google Drive, so your page is the same on every computer. It can't see your other files.</p></div><img src="images/edit.webp" alt="Edit mode with the settings panel open" loading="lazy"></section>
+</main>
+<footer>
+<p>Tilody is an independent project and isn't part of Home Assistant, Plex, Google or any other service it connects to.</p>
+<p><a href="./">Home</a> &nbsp; <a href="privacy.html">Privacy policy</a> &nbsp; <a href="https://github.com/cenodude/Tilody">GitHub</a> &nbsp; <a href="mailto:cenodude@outlook.com">cenodude@outlook.com</a></p>
+</footer>
+</body>
+</html>
