@@ -1,0 +1,24 @@
+# Copyright (c) 2026-2027 Cenodude (https://github.com/cenodude/Tilody)
+name: Bug report
+description: Something doesn't work the way it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Leave out tokens, keys, addresses and names of people from texts and screenshots.
+  - type: textarea
+    id: what
+    attributes: {label: What happens?, description: And what did you expect? A screenshot helps.}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: How can I repeat it?}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Tilody version, description: See chrome://extensions, placeholder: 3.0.7}
+    validations: {required: true}
+  - type: input
+    id: browser
+    attributes: {label: Browser and system, placeholder: Chrome 143 on Windows 11}
+    validations: {required: true}
