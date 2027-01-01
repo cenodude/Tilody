@@ -19,7 +19,7 @@ Tilody started as my own take on Infinity New Tab: my shortcuts, my icons, no cl
 
 You can use it as a plain page with shortcuts. If you run Home Assistant, Sonarr or something similar at home, it does a lot more.
 
-> **Coming to the Chrome Web Store soon.** Until then you can load it yourself in developer mode. It takes about two minutes, see [Install](#install).
+**[Get it from the Chrome Web Store](https://chromewebstore.google.com/detail/tilody/icbbkddooinlfdeignfbnjlkidgfalji)**
 
 ## Moving things around
 
@@ -90,7 +90,13 @@ There are five to start from: Glass, Night, Clear, Bold and Paper. Change one un
 
 ## Install
 
-Tilody will be in the Chrome Web Store soon. For now you install it in developer mode. That works in Chrome 120 or newer, and in Edge and Brave.
+**[Get Tilody from the Chrome Web Store](https://chromewebstore.google.com/detail/tilody/icbbkddooinlfdeignfbnjlkidgfalji)**, then open a new tab. If your browser asks whether you want to keep the change, say yes. It also works in Edge and Brave, and updates by itself.
+
+Still see your old new tab page? Turn off other new tab extensions, only one can be active.
+
+### Without the store
+
+You can also load it yourself in developer mode, in Chrome 120 or newer, Edge or Brave.
 
 1. **Download** the latest `tilody` zip from [Releases](https://github.com/cenodude/Tilody/releases). Take the one without `store` in the name.
 2. **Unzip it** and put the `tilody` folder somewhere it can stay. The browser loads it from there every time, so not in Downloads.
@@ -99,11 +105,9 @@ Tilody will be in the Chrome Web Store soon. For now you install it in developer
 5. **Click Load unpacked** and pick the `tilody` folder, the one with `manifest.json` in it.
 6. **Open a new tab.** If your browser asks whether you want to keep the change, say yes.
 
-Still see your old new tab page? Turn off other new tab extensions, only one can be active.
+**Updating:** replace the files in that same folder and click the reload arrow on the Tilody card. Your page stays as it was. This version doesn't update itself, the one from the store does.
 
-**Updating:** replace the files in that same folder and click the reload arrow on the Tilody card. Your page stays as it was. This version doesn't update itself, the one from the store will.
-
-There's more in the [install guide](docs/install.md), such as moving to another computer.
+There's more in the [install guide](docs/install.md), such as switching to the store version or moving to another computer.
 
 ## Your data
 
