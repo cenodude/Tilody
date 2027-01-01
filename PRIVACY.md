@@ -9,7 +9,7 @@ Last updated: 29 December 2026
 - Shortcuts, folders and spaces: names, web addresses and icons.
 - Settings, backgrounds, tasks, notes and the timer.
 - If you choose a place for the weather: its name and coordinates.
-- If you connect home services, such as Home Assistant: their addresses and access keys. These stay unencrypted in this browser profile. They are never synced or exported.
+- If you connect home services, such as Home Assistant: their addresses and access keys. These are stored encrypted in this browser profile. They are never synced or exported.
 - If you sign in with Google: the email address of that account, and a temporary access token that is kept in memory only.
 
 ## When Tilody contacts other services

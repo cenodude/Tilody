@@ -44,6 +44,8 @@ Connect it once and pick your devices from real widgets, sorted by kind and by r
 
 Tilody also talks to Tautulli, SABnzbd, qBittorrent, Seerr, Sonarr, Radarr and Uptime Kuma. That gives you posters of what's coming up, what's playing on Plex, download speeds and which services are down.
 
+Do you use [CrossWatch](https://github.com/cenodude/CrossWatch), my other project? Then you also get **Continue watching**, your **Watchlist** and **Playing now** as posters, from all the servers and trackers you've connected there. Small pills show if it's running, when it last synced and what isn't connected. [Here's how to set it up](docs/home-lab.md#connecting-crosswatch).
+
 ![Posters of upcoming films next to a TV widget](docs/images/posters.webp)
 
 ## Styles
@@ -80,7 +82,7 @@ There's more in the [install guide](docs/install.md), such as moving to another 
 
 ## Your data
 
-Everything lives in your own browser. There's no server, no account and no tracking. Keys for Home Assistant and the rest stay on that computer and are never synced or exported, but they are stored unencrypted, so use a token from an account without admin rights.
+Everything lives in your own browser. There's no server, no account and no tracking. Keys for Home Assistant and the rest stay on that computer and are never synced or exported. They're stored encrypted, but someone who can use your browser can use the connections too, so pick a token from an account without admin rights.
 
 If you want the same page on more computers, sign in with Google under Settings > Data. It syncs through a hidden folder in your own Google Drive and stays off until you turn it on. More in the [privacy policy](PRIVACY.md).
 

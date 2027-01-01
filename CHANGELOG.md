@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.0
+
+- **Much faster.** Fixed a bug that kept the page busy all the time, even when nothing happened. Tiles no longer blur the background behind them, which was heavy for the graphics card. You can turn that look back on under Settings > Speed > Frosted glass.
+- **Pages stay as they are.** When you remove something from page 1, page 2 doesn't move up any more. Drag something past the last page, or use "Move to > New page", to start a new one.
+- **Home lab connections are encrypted** on your computer. Existing ones are converted by themselves.
+- Works with [CrossWatch](https://github.com/cenodude/CrossWatch): Playing now, Continue watching and your Watchlist as posters.
+- Small CrossWatch pills for the top or bottom: running or not, last sync, connections and last watched. They turn red when something is wrong.
+- A poster wall now says what's wrong when a service can't be reached.
+- Fixed: a pill with its own colour lost it while you pointed at it.
+
 ## 3.0.8
 
 - New name and description in the Chrome Web Store, so people looking for Home Assistant can find it.
