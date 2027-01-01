@@ -2,6 +2,18 @@
 
 Press the pencil at the top right, or **E**. Tap an element and a panel opens with four tabs: Content, Look, Rules and Tap.
 
+
+## Pages
+
+Every page keeps its own elements. Clear page 1 and page 2 stays the way it is.
+
+- **To another page:** drag an element to the edge of the screen and wait a moment, or right-click it and choose **Move to**.
+- **A new page:** drag past the last page, or choose **Move to > New page**.
+- **Close the gaps:** go to **Settings > Layout** and click **Fill**. Everything in that space moves up once.
+- **The old way:** turn off **Keep pages as they are** in the same place. Then everything flows on from page to page.
+
+On a smaller screen a full page can be split in two. Your pages aren't changed by that.
+
 ## Keys
 
 | Key | Does |
@@ -34,10 +46,25 @@ Put a formula between double braces:
 | `attr("battery")` | Attribute of this device |
 | `on("light.a", "light.b")` | How many of these are on |
 | `sum("sensor.a", "sensor.b")` | Added up |
+| `crosswatch("last_sync")` | A value from CrossWatch, see below |
 | `x \| round(1)` | Rounded to one decimal |
 | `a if b else c` | One or the other |
 
 You can use `+ - * /`, comparisons, `and`, `or` and `not`. Rules use the same formulas, without the braces.
+
+Values you can use from [CrossWatch](home-lab.md#connecting-crosswatch):
+
+| Name | What it is |
+| --- | --- |
+| `state`, `online` | "Running" or "Offline", and the same as true or false for rules |
+| `last_sync`, `sync_minutes` | "5 min ago", and the same as a number |
+| `sync_status`, `sync_failed` | "OK" or "Failed", and how many syncs failed |
+| `sync_changes` | What the last sync changed |
+| `connections`, `disconnected` | Which services aren't connected, and how many |
+| `last_watched`, `last_watched_by` | The last title, and who watched it |
+| `watching` | How many people are watching now |
+
+For example, a rule that makes a pill orange when nothing has synced for a day: `crosswatch("sync_minutes") > 1440`.
 
 ## Code
 
