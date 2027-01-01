@@ -5,7 +5,7 @@ All of this is optional. You'll find it under **Settings > Home lab**.
 | Service | What you get |
 | --- | --- |
 | Home Assistant | Lights, climate, media, sensors, locks, cameras, scenes and more |
-| [CrossWatch](https://github.com/cenodude/CrossWatch) | Posters of what's playing, what you can continue and your watchlist |
+| [CrossWatch](https://www.crosswatch.app) | Posters of what's playing, what you can continue and your watchlist |
 | Tautulli | Who is watching what, and posters |
 | Sonarr, Radarr | What's coming up, with posters |
 | Seerr | Requests |
@@ -25,7 +25,7 @@ Pick from the suggestions, or go by kind, by room or by one of your own dashboar
 
 ## Connecting CrossWatch
 
-CrossWatch keeps your media servers and trackers in sync, so Tilody can show all of them in one place. It only reads, it never changes anything.
+[CrossWatch](https://www.crosswatch.app) keeps your media servers and trackers in sync, so Tilody can show all of them in one place. It only reads, it never changes anything.
 
 1. Make sure you have CrossWatch 0.17.5 or newer.
 2. Create a monitor token. That one can only read. In Docker:
