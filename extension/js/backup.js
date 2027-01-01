@@ -32,7 +32,7 @@ export function parseExport(j) {
     const o = { id: i.id, type: i.type, title, parentId: ['link', 'ha'].includes(i.type) && folders.has(i.parentId) ? i.parentId : null,
       order: Number.isFinite(i.order) ? i.order : items.length, updatedAt: now, deletedAt: null };
     if (['w', 'b', 'l', 'x'].includes(i.size)) { o.size = i.size; if (i.auto === true) o.auto = true; }
-    if (['bar', 'foot'].includes(i.zone) && !o.parentId) o.zone = i.zone; const op = cleanOpt(i.opt); if (op) o.opt = op; const pos = cleanPos(i.pos); if (pos) o.pos = pos; if (i.type === 'space') { const rm = cleanRoom(i.room); if (rm) o.room = rm; }
+    if (['bar', 'foot'].includes(i.zone) && !o.parentId) o.zone = i.zone; const op = cleanOpt(i.opt); if (op) o.opt = op; const pos = cleanPos(i.pos); if (pos) o.pos = pos; if (Number.isInteger(i.pg) && i.pg >= 0 && i.pg < 500 && !o.parentId && !o.zone) o.pg = i.pg; if (i.type === 'space') { const rm = cleanRoom(i.room); if (rm) o.room = rm; }
     if (/^[a-z0-9-]+:[a-z0-9-]+$/.test(i.glyph)) o.glyph = i.glyph;
     if (i.type !== 'space') o.space = !o.parentId && rooms.has(i.space) ? i.space : null;
     if (i.type === 'ha') { o.entity = i.entity; o.icon = letterIcon(title); }

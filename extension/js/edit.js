@@ -1,6 +1,6 @@
 // Copyright (c) 2026-2027 Cenodude (https://github.com/cenodude/Tilody)
 // The edit mode: everything can be moved, sized, dressed and removed here. Loaded when the pencil is pressed.
-import { S, mutateItems, setSettings, byId, childrenOf, zoneItems } from './store.js';
+import { S, mutateItems, setSettings, byId, childrenOf, zoneItems, hereNow } from './store.js';
 import './i18n-edit.js';
 import { h, svg, uid, letterIcon, debounce, clamp } from './util.js';
 import { t } from './i18n.js';
@@ -95,7 +95,7 @@ export function openEditor(api) {
     if (!many) out.push(field(t('name'), it.title, v => change(x => { x.title = v.slice(0, 200); }, 'name')));
     if (!many && it.type === 'ha') out.push(field(t('device'), it.entity, v => { if (/^[a-z_]+\.[a-z0-9_]+$/.test(v) && v !== it.entity) { change(x => { x.entity = v; }, 'dev').then(() => api.lab(true)); } }, { list: 'devices' }), deviceList());
     if (!many && it.type === 'link') out.push(row(t('editAddress'), h('button', { type: 'button', class: 'btn2 w', onclick: () => api.editDialog(byId(it.id)) }, t('change'))));
-    if (it.type === 'wall') { const src = o.src || 'soon', ok = canWall(); out.push(h('div', { class: 'ofield' }, h('label', {}, t('whatPosters')), seg([['soon', t('srcSoon')], ['asks', t('srcAsks')], ['now', t('srcNow')]], src, v => change((x, y) => { y.src = v; }).then(() => { api.lab(true); refill(); })), !ok[src] && h('small', { class: 'note tight' }, t('needService', { n: { soon: 'Sonarr / Radarr', asks: 'Seerr', now: 'Tautulli' }[src] })))); }
+    if (it.type === 'wall') { const src = o.src || 'soon', ok = canWall(); out.push(h('div', { class: 'ofield' }, h('label', {}, t('whatPosters')), h('select', { 'aria-label': t('whatPosters'), onchange: e => { const v = e.target.value; change((x, y) => { y.src = v; }).then(() => { api.lab(true); refill(); }); } }, [['soon', 'srcSoon'], ['now', 'srcNow'], ['continue', 'srcContinue'], ['watchlist', 'srcWatchlist'], ['asks', 'srcAsks']].map(([v, k]) => h('option', { value: v, selected: v === src }, t(k)))), !ok[src] && h('small', { class: 'note tight' }, t('needService', { n: { soon: 'Sonarr / Radarr', asks: 'Seerr', now: 'CrossWatch / Tautulli', continue: 'CrossWatch', watchlist: 'CrossWatch' }[src] })))); }
     if (['ha', 'card', 'head'].includes(it.type)) {
       const box = field(t('stateText'), o.text, v => change((x, y) => { y.text = v; }, 'text'), { hint: it.type === 'ha' ? t('stateHint') : '', test: checkText, area: true });
       out.push(box, field(t('secondLine'), o.second, v => change((x, y) => { y.second = v; }, 'second'), { test: checkText }));
@@ -170,16 +170,22 @@ export function openEditor(api) {
   }
 
   // ---------- Adding ----------
+  const CWPILLS = [
+    { k: 'cwStatus', icon: 'power', glyph: 'mdi:server-network', text: '{{ crosswatch("state") }}', bad: 'not crosswatch("online")' },
+    { k: 'cwSync', icon: 'redo', glyph: 'mdi:sync', text: '{{ crosswatch("last_sync") }}', bad: 'crosswatch("sync_failed") > 0', say: '{{ crosswatch("sync_status") }}' },
+    { k: 'cwLinks', icon: 'puzzle', glyph: 'mdi:connection', text: '{{ crosswatch("connections") }}', bad: 'crosswatch("disconnected") > 0' },
+    { k: 'cwSeen', icon: 'eye', glyph: 'mdi:history', text: '{{ crosswatch("last_watched") }}' },
+  ];
   function addMenu() {
     const card = (icon, title, why, run) => h('button', { type: 'button', class: 'addcard', onclick: () => { d.close(); run(); } }, h('span', { class: 'ag' }, svg(icon)), h('b', {}, title), h('small', {}, why));
     const s = S.settings, off = [['clock', s.clock === 'off', { clock: '24' }, 'timer'], ['date', !s.date, { date: true }, 'soon'], ['search', !s.showSearch, { showSearch: true }, 'search'], ['weather', !s.weather, null, 'sun'], ['solar', s.solarChip === false, { solarChip: true }, 'sun']].filter(x => x[1]);
-    const d = dialog(t('addElement'), h('div', { class: 'pane addgrid' }, card('plus', t('kLink'), t('wLink'), () => api.editDialog()), card('house', t('kHa'), t('wHa'), () => linkOf('homeassistant').length && S.settings.lab ? api.pickHa() : openLab()), card('text', t('kCard'), t('wCard'), () => make({ type: 'card', title: t('kCard'), size: 'w', glyph: 'mdi:star-four-points' })), card('headline', t('kHead'), t('wHead'), () => make({ type: 'head', title: t('kHead') })), card('film', t('kWall'), t('wWall'), () => make({ type: 'wall', title: t('kWall'), size: 'x' })),
-      off.map(([k, , p, icon]) => card(icon, t('part_' + k), t('wPart'), () => p ? setSettings(p) : openLab('extras')))), { cls: 'wide' });
+    const d = dialog(t('addElement'), h('div', { class: 'pane addgrid' }, card('plus', t('kLink'), t('wLink'), () => api.editDialog()), card('house', t('kHa'), t('wHa'), () => linkOf('homeassistant').length && S.settings.lab ? api.pickHa() : openLab()), card('text', t('kCard'), t('wCard'), () => make({ type: 'card', title: t('kCard'), size: 'w', glyph: 'mdi:star-four-points' })), card('headline', t('kHead'), t('wHead'), () => make({ type: 'head', title: t('kHead') })), card('film', t('kWall'), t('wWall'), () => make({ type: 'wall', title: t('kWall'), size: 'x' })), off.map(([k, , p, icon]) => card(icon, t('part_' + k), t('wPart'), () => p ? setSettings(p) : openLab('extras'))),
+      linkOf('crosswatch').length > 0 && s.lab && [h('h3', { class: 'addhead' }, 'CrossWatch'), [['now', 'srcNow', 'play'], ['continue', 'srcContinue', 'timer'], ['watchlist', 'srcWatchlist', 'film']].map(([v, k, icon]) => card(icon, t(k), t('wCwPoster'), () => make({ type: 'wall', title: t(k), size: 'x', opt: { src: v } }, t(k)))), CWPILLS.map(p => card(p.icon, t(p.k), t('wCwPill'), () => make({ type: 'card', zone: 'bar', title: p.k === 'cwStatus' ? 'CrossWatch' : t(p.k), glyph: p.glyph, opt: { text: p.text, rules: p.bad && [{ if: p.bad, text: p.say, look: { bg: '#b3261e', fg: '#ffffff' } }] } })))]), { cls: 'wide' });
   }
   const openLab = (tab = 'lab') => import('./settings.js').then(m => m.openSettings(tab));
-  async function make(data) {
-    const id = uid(), now = Date.now(); mark = 'add' + now; await mutateItems(l => { l.push({ id, parentId: null, space: S.space, deletedAt: null, updatedAt: now, ...data, order: (childrenOf(null, l).at(-1)?.order ?? -1) + 1 }); });
-    api.page(Math.max(0, api.pageOf(id))); tab = 'content'; codeOn = false; sel.clear(); sel.add(id); part = null; api.renderGrid(true); draw(); api.lab(true); pane.querySelector('input,textarea')?.select();
+  async function make(data, head) { // head: a heading that comes along above it
+    const id = uid(), now = Date.now(); mark = 'add' + now; await mutateItems(l => { const at = ((data.zone ? zoneItems(data.zone, l) : childrenOf(null, l)).at(-1)?.order ?? -1) + 1, base = { parentId: null, space: S.space, deletedAt: null, updatedAt: now, ...(!data.zone && hereNow() != null && { pg: hereNow() }) }; if (head) l.push({ id: uid(), ...base, type: 'head', title: head, order: at }); l.push({ id, ...base, ...data, order: at + (head ? 1 : 0) }); });
+    if (!data.zone) api.page(Math.max(0, api.pageOf(id))); tab = 'content'; codeOn = false; sel.clear(); sel.add(id); part = null; api.renderGrid(true); draw(); api.lab(true); pane.querySelector('input,textarea')?.select();
   }
   bar();
   return { pick, changed, undo, remove, done, after: () => { if (!pane.hidden && !document.body.classList.contains('dragging')) makeRoom(); document.querySelectorAll('#top>[data-part]').forEach(e => e.classList.toggle('picked', e.dataset.part === part)); },

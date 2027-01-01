@@ -16,7 +16,7 @@ import { addPhotos, removePhoto, sceneUrl } from './background-image.js';
 import { fetchRemote, remoteItems, INFINITY } from './jobs.js';
 import { searchPlace } from './weather.js';
 import { PHOTOS, photoUrl } from './photos.js';
-import { TYPES, cfg, connect, disconnect, suggest, badUrl, errors } from './lab.js';
+import { TYPES, cfg, connect, disconnect, suggest, badUrl, errors, cwAdmin } from './lab.js';
 import { solarOptions, setSolar } from './homeassistant.js';
 import { missingOrigins, localOrigins } from './status.js';
 import * as sync from './sync.js';
@@ -78,7 +78,7 @@ function saveStyle() {
 const layout = () => {
   const rm = room(), putRoom = p => setRoom(p).then(draw), name = S.space ? byId(S.space)?.title : S.settings.homeTitle || t('home'), bg = rm.bg?.source || '';
   return [
-    sec(t('secLayout'), row(t('editPage'), wbtn(t('editNow'), () => { closeSettings(); dispatchEvent(new CustomEvent('tilody:edit')); }, 'main')), toggle('freeDrag', t('freeDragWhy')), range('columns'), range('rows'), range('gap'), pickOf('barPlace'), toggle('minimal')),
+    sec(t('secLayout'), row(t('editPage'), wbtn(t('editNow'), () => { closeSettings(); dispatchEvent(new CustomEvent('tilody:edit')); }, 'main')), toggle('freeDrag', t('freeDragWhy')), toggle('keepPages', t('keepPagesWhy')), S.settings.keepPages && !rm.free && row(t('fillPages'), wbtn(t('fillNow'), () => dispatchEvent(new CustomEvent('tilody:fill'))), t('fillPagesWhy')), range('columns'), range('rows'), range('gap'), pickOf('barPlace'), toggle('minimal')),
     sec(t('thisSpace', { n: name }), row(t('freeLayout'), flick(rm.free, v => putRoom({ free: v, ...(!v && { w: undefined, h: undefined }) }), t('freeLayout')), t('freeWhy')),
       row(t('spaceStyle'), h('select', { 'aria-label': t('spaceStyle'), onchange: e => putRoom({ style: e.target.value || undefined }) }, h('option', { value: '' }, t('asOthers')), [...STYLES.map(x => [x, t('st_' + x)]), ...S.settings.styles.map(x => [x.id, x.name])].map(([v, l]) => h('option', { value: v, selected: rm.style === v }, l)))),
       row(t('spaceBg'), h('select', { 'aria-label': t('spaceBg'), onchange: e => { const v = e.target.value; putRoom({ bg: v ? { source: v, scene: S.settings.scene, photo: S.settings.photo, color: S.settings.bgColor, own: S.bg.photos[0]?.id } : undefined }); } }, h('option', { value: '' }, t('asOthers')), CHOICES.bgSource.filter(v => v !== 'photo' || S.bg.photos.length).map(v => h('option', { value: v, selected: bg === v }, t('v_' + v))))),
@@ -119,7 +119,7 @@ function speed() {
   const live = h('span', { class: 'fact' }), mem = h('span', { class: 'fact' }), hass = cfg().links.some(l => l.type === 'homeassistant'), num = n => new Intl.NumberFormat(lang(), { maximumFractionDigits: 1 }).format(n);
   const tick = () => { mem.textContent = performance.memory ? num(performance.memory.usedJSHeapSize / 1048576) + ' MB' : '–'; live.textContent = t(!hass ? 'liveOff' : isLive() ? 'liveYes' : 'liveNo'); live.classList.toggle('good', hass && isLive()); }; tick(); clearInterval(meter); meter = setInterval(() => { if (!panel || tab !== 'speed') return clearInterval(meter); tick(); }, 2000);
   let on = false; try { on = localStorage.getItem('eco') === '1'; } catch {}
-  return [sec(null, toggle('lively', t('livelyWhy')), row(t('eco'), flick(on, v => dispatchEvent(new CustomEvent('tilody:eco', { detail: v })), t('eco')), t('ecoWhy'))), sec(t('nowUse'), row(t('useMem'), mem), row(t('useCount'), h('span', { class: 'fact' }, String(S.items.filter(i => !i.deletedAt && i.type !== 'space').length))), row(t('useArt'), h('span', { class: 'fact' }, String(artCount()))), row(t('useLive'), live)), h('p', { class: 'note' }, t('restWhy'))];
+  return [sec(null, toggle('lively', t('livelyWhy')), toggle('frost', t('frostWhy')), row(t('eco'), flick(on, v => dispatchEvent(new CustomEvent('tilody:eco', { detail: v })), t('eco')), t('ecoWhy'))), sec(t('nowUse'), row(t('useMem'), mem), row(t('useCount'), h('span', { class: 'fact' }, String(S.items.filter(i => !i.deletedAt && i.type !== 'space').length))), row(t('useArt'), h('span', { class: 'fact' }, String(artCount()))), row(t('useLive'), live)), h('p', { class: 'note' }, t('restWhy'))];
 }
 let needBox = null;
 const statusRow = () => row(t('status'), h('input', { type: 'checkbox', role: 'switch', 'aria-label': t('status'), checked: S.settings.status, onchange: async e => {
@@ -130,7 +130,7 @@ const statusRow = () => row(t('status'), h('input', { type: 'checkbox', role: 's
 const allow = async () => { const l = await missingOrigins(); needBox = l.length ? h('div', { class: 'callout' }, h('p', {}, t('allowMore', { n: l.length })), btn(t('allow'), () => chrome.permissions.request({ origins: l }).then(ok => { if (ok) draw(); }))) : null; };
 
 // ---------- Home lab ----------
-const EXAMPLE = { homeassistant: 'http://homeassistant.local:8123', tautulli: 'http://192.168.1.10:8181', sabnzbd: 'http://192.168.1.10:8080', qbittorrent: 'http://192.168.1.10:8080', seerr: 'http://192.168.1.10:5055', sonarr: 'http://192.168.1.10:8989', radarr: 'http://192.168.1.10:7878', uptimekuma: 'http://192.168.1.10:3001' };
+const EXAMPLE = { homeassistant: 'http://homeassistant.local:8123', crosswatch: 'http://192.168.1.10:8787', tautulli: 'http://192.168.1.10:8181', sabnzbd: 'http://192.168.1.10:8080', qbittorrent: 'http://192.168.1.10:8080', seerr: 'http://192.168.1.10:5055', sonarr: 'http://192.168.1.10:8989', radarr: 'http://192.168.1.10:7878', uptimekuma: 'http://192.168.1.10:3001' };
 function connectDialog(type, url = '', id) {
   const u = h('input', { type: 'text', inputMode: 'url', value: url, placeholder: EXAMPLE[type], spellcheck: false, autocomplete: 'off' }), k = h('input', { type: 'password', autocomplete: 'off', spellcheck: false }), m = h('p', { class: 'msg', role: 'alert' }), go = h('button', { class: 'btn main' }, t('connect'));
   const d = dialog(t('connectTo', { n: TYPES[type].name }), h('form', { class: 'pane', onsubmit: async e => {
@@ -139,8 +139,8 @@ function connectDialog(type, url = '', id) {
     const wait = connect({ id, type, url: addr, key: k.value.trim() }); m.textContent = ''; go.disabled = true; go.textContent = t('testing');
     const err = await wait; go.disabled = false; go.textContent = t('connect');
     if (err) { m.textContent = t('lab_' + err); return; }
-    d.close(); toast(t('connected', { n: TYPES[type].name })); draw();
-  } }, h('label', { class: 'stacked' }, h('span', {}, t('address')), u), h('label', { class: 'stacked' }, h('span', {}, t(type === 'homeassistant' ? 'token' : 'apiKey')), k), h('p', { class: 'note' }, t('key_' + type)), h('p', { class: 'note' }, t('keySafe')), m,
+    d.close(); toast(type === 'crosswatch' && cwAdmin ? t('cwAdmin') : t('connected', { n: TYPES[type].name })); draw();
+  } }, h('label', { class: 'stacked' }, h('span', {}, t('address')), u), h('label', { class: 'stacked' }, h('span', {}, t(type === 'homeassistant' || type === 'crosswatch' ? 'token' : 'apiKey')), k), h('p', { class: 'note keyhelp' }, t('key_' + type)), h('p', { class: 'note' }, t('keySafe')), m,
     h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, t('cancel')), go)));
   (url ? k : u).focus();
 }

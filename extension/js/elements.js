@@ -8,12 +8,12 @@ import { iconUrl } from './images.js';
 import { mdi, panel } from './widgets.js';
 import { truth, fillText, entitiesIn } from './formula.js';
 import { stateOf, isOn, haPill, playing } from './homeassistant.js';
-import { wallOf } from './lab.js';
+import { wallOf, wallError, cwValue } from './lab.js';
 import { art } from './art.js';
 
 let again = () => {}; export const onElements = f => { again = f; };
 const NONE = {};
-const ctx = it => ({ entity: it.entity, lang: lang(), get: stateOf, isOn });
+const ctx = it => ({ entity: it.entity, lang: lang(), get: stateOf, isOn, cw: cwValue });
 // The outcome of all rules and texts of one element, right now.
 export function facts(it) {
   const o = it.opt; if (!o) return NONE; const c = ctx(it), f = { look: o.look, text: o.text ? fillText(o.text, c) : '', second: o.second ? fillText(o.second, c) : '' };
@@ -85,12 +85,12 @@ export function card(it, tall) {
 }
 const day = x => { const d = new Date(x), n = new Date(), k = Math.round((new Date(d).setHours(0, 0, 0, 0) - n.setHours(0, 0, 0, 0)) / 864e5); return k === 0 ? t('today') : k === 1 ? t('tomorrow') : new Intl.DateTimeFormat(lang() === 'en' ? 'en-GB' : 'nl', k < 7 && k > 0 ? { weekday: 'long' } : { day: 'numeric', month: 'short' }).format(d); };
 export const wallItems = it => { const src = it.opt?.src || 'soon', l = wallOf(src); if (src !== 'now' || l?.length) return l; const p = playing(); return p ? [{ key: 'ha', title: '', url: p.url }] : l; };
-export const wallSig = it => (wallItems(it) || [0]).slice(0, 10).map(x => x && [x.key, x.title, x.have, x.wait, Math.round(x.pct || 0), x.when && day(x.when), x.url || peek(x)]);
+export const wallSig = it => [wallError(it.opt?.src || 'soon'), ...(wallItems(it) || [0]).slice(0, 15)].map(x => x && x.key ? [x.key, x.title, x.by, x.have, x.wait, Math.round(x.pct || 0), x.when && day(x.when), x.url || peek(x)] : x);
 const picOf = x => x.url ? { url: x.url } : art(x.key, x.load, { max: 330, disk: true }), peek = x => picOf(x)?.url;
 export function wall(it, cols, wide, tall) {
   const list = wallItems(it), n = Math.max(1, Math.round((wide + 12) / (tall / 1.5 + 12))), f = facts(it);
-  const el = h('span', { class: 'ico wall', style: { '--n': n } }, !list ? h('span', { class: 'lnone' }, t('loading')) : !list.length ? h('span', { class: 'lnone' }, t((it.opt?.src || 'soon') === 'asks' ? 'noRequests' : it.opt?.src === 'now' ? 'nobody' : 'nothingSoon')) : list.slice(0, n).map(x => { const p = picOf(x);
-    return h('span', { class: 'poster' }, p ? h('img', { alt: '', src: p.url, draggable: false }) : h('b', { class: 'blank' }, [...(x.title || '?')][0]), h('span', { class: 'pcap' }, h('b', {}, x.title), h('small', {}, x.when ? day(x.when) : x.by || '')), (x.have || x.wait) && h('span', { class: 'ptag ' + (x.have ? 'have' : 'wait') }, svg(x.have ? 'check' : 'timer')), x.pct > 0 && h('span', { class: 'pbar' }, h('span', { style: { width: x.pct + '%' } }))); }));
+  const el = h('span', { class: 'ico wall', style: { '--n': n } }, !list ? h('span', { class: 'lnone' }, t('loading')) : !list.length ? h('span', { class: 'lnone' }, t(wallError(it.opt?.src || 'soon') ? 'lab_' + wallError(it.opt?.src || 'soon') : { asks: 'noRequests', now: 'nobody', continue: 'nothingLeft', watchlist: 'listEmpty' }[it.opt?.src] || 'nothingSoon')) : list.slice(0, n).map(x => { const p = picOf(x);
+    return h('span', { class: 'poster' }, p ? h('img', { alt: '', src: p.url, draggable: false }) : h('b', { class: 'blank' }, [...(x.title || '?')][0]), h('span', { class: 'pcap' }, h('b', {}, x.title), h('small', {}, x.when ? day(x.when) : [x.by, x.ep].filter(Boolean).join(' · '))), (x.have || x.wait) && h('span', { class: 'ptag ' + (x.have ? 'have' : 'wait') }, svg(x.have ? 'check' : 'timer')), x.pct > 0 && h('span', { class: 'pbar' }, h('span', { style: { width: x.pct + '%' } }))); }));
   wear(el, f.look); return el;
 }
 export const nowArt = () => { const p = playing(); if (p) return p; const x = wallOf('now')?.[0]; return x ? art(x.key, x.load, { max: 330, disk: true }) : null; };

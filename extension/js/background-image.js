@@ -32,6 +32,7 @@ function getOnline(id) {
   return loading.get(id);
 }
 const scene = () => S.settings.bgRotate === 'never' ? S.settings.scene : SCENES[index(SCENES.length)];
+let bootWas = '';
 export async function applyBackground() {
   const own = room().bg, s = own?.source ? { ...S.settings, bgSource: own.source, bgColor: own.color || S.settings.bgColor, bgRotate: 'never' } : S.settings, r = document.documentElement.style, photos = S.bg.photos, id = own?.source ? own.scene || S.settings.scene : scene();
   let bg = `url("${sceneUrl(id)}"),url("${sceneUrl(id, true)}")`, tint = TINT[id], photo = null;
@@ -46,7 +47,7 @@ export async function applyBackground() {
   credit?.replaceChildren(...(who ? [h('a', { href: who.page }, t('photoBy', { n: who.by }))] : []));
   r.setProperty('--bg', bg); r.setProperty('--tint', tint); r.setProperty('--blur', s.blur + 'px'); r.setProperty('--dim', s.dim / 100);
   r.setProperty('--thumb', photo ? `url("${photo.thumb}")` : 'none');
-  try { localStorage.setItem('boot', JSON.stringify({ bg, tint, thumb: photo?.thumb, blur: s.blur, dim: s.dim, theme: s.theme, lang: lang() })); } catch {}
+  const boot = JSON.stringify({ bg, tint, thumb: photo?.thumb, blur: s.blur, dim: s.dim, theme: s.theme, lang: lang() }); try { if (boot !== bootWas && boot !== localStorage.getItem('boot')) localStorage.setItem('boot', boot); bootWas = boot; } catch {}
   dispatchEvent(new Event('tilody:bg'));
   const el = document.getElementById('bg-photo');
   if (photo?.id === shown) return;

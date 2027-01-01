@@ -1,6 +1,7 @@
 // Copyright (c) 2026-2027 Cenodude (https://github.com/cenodude/Tilody)
 // The only place that reads and writes settings, items and search.
 import { uid } from './util.js';
+import { seal, sealed, unseal } from './vault.js';
 import { PHOTO_IDS } from './photos.js';
 import { cleanLook, cleanRoom, cleanHead, cleanStyles, cleanStyle } from './opt.js';
 
@@ -11,7 +12,7 @@ export const DEFAULTS = {
   weather: false, place: null, unit: 'c', status: false, pad: true, timer: true, lab: false, homeTitle: '',
   folderStyle: 'glass', folderFill: 20, folderBlur: 16, folderColor: '#5b54c9',
   clock: '24', seconds: false, date: true, theme: 'system', minimal: false,
-  head: ['clock', 'date', 'weather', 'solar', 'bar', 'search'], barPlace: 'beside', solarChip: true, style: 'glass', base: null, styles: [], homeRoom: null, artBg: false, freeDrag: false, lively: true,
+  head: ['clock', 'date', 'weather', 'solar', 'bar', 'search'], barPlace: 'beside', solarChip: true, style: 'glass', base: null, styles: [], homeRoom: null, artBg: false, freeDrag: false, lively: true, keepPages: true, frost: false,
 };
 export const LIMITS = { columns: [3, 10], rows: [1, 6], iconSize: [48, 120], gap: [12, 72], blur: [0, 30], dim: [0, 70], folderFill: [0, 100], folderBlur: [0, 40] };
 export const CHOICES = {
@@ -51,11 +52,14 @@ function take(raw) {
   if ('bg' in raw) S.bg = { offset: 0, photos: [], ...raw.bg };
 }
 export async function load() {
-  take(await chrome.storage.local.get(['lab', 'space', 'items', 'todos', 'notes', 'settings', 'sync', 'bg']));
+  const raw = await chrome.storage.local.get(['lab', 'space', 'items', 'todos', 'notes', 'settings', 'sync', 'bg']), old = raw.lab && !sealed(raw.lab);
+  if (raw.lab) raw.lab = await unseal(raw.lab); take(raw);
+  if (old) await setKey('lab', raw.lab); // from an older version: encrypt it now
 }
-chrome.storage.onChanged.addListener((ch, area) => {
+chrome.storage.onChanged.addListener(async (ch, area) => {
   if (area !== 'local') return;
-  take(Object.fromEntries(Object.entries(ch).map(([k, v]) => [k, v.newValue])));
+  const raw = Object.fromEntries(Object.entries(ch).map(([k, v]) => [k, v.newValue])); if (raw.lab) raw.lab = await unseal(raw.lab);
+  take(raw);
   listeners.forEach(f => f(Object.keys(ch)));
 });
 
@@ -90,12 +94,15 @@ export const applyRemoteSettings = (remote, at) => locked(async () => {
   for (const k in remote) if ((at[k] || 0) > (settingsAt[k] || 0)) { settings[k] = remote[k]; settingsAt[k] = at[k]; hit = true; }
   if (hit) { S.settings = { ...DEFAULTS, ...settings }; await chrome.storage.local.set({ settings: S.settings, settingsAt }); }
 });
-export const setKey = (key, value) => locked(() => { S[key] = value; return chrome.storage.local.set({ [key]: value }); });
+export const setKey = (key, value) => locked(async () => { S[key] = value; await chrome.storage.local.set({ [key]: key === 'lab' ? await seal(value) : value }); });
 
 // parentId null = the start page of the current space (or of `space`).
 export const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
 export const childrenOf = (parentId, items = S.items, space = S.space) =>
-  items.filter(i => !i.deletedAt && i.type !== 'space' && !(parentId === null && i.zone) && (i.parentId ?? null) === parentId && (parentId !== null || (i.space ?? null) === space)).sort((a, b) => a.order - b.order);
+  items.filter(i => !i.deletedAt && i.type !== 'space' && !(parentId === null && i.zone) && (i.parentId ?? null) === parentId && (parentId !== null || (i.space ?? null) === space)).sort((a, b) => (parentId === null ? (a.pg ?? 1e6) - (b.pg ?? 1e6) : 0) || a.order - b.order);
+// Which page a new element goes to: the one you are looking at, when it has room. Set by the page itself.
+let here = () => undefined; export const setHere = f => { here = f; };
+export const hereNow = () => here();
 // Elements in the bar at the top or at the bottom. They are the same in every space, unless set to one space only.
 export const zoneItems = (zone, items = S.items, space = S.space) => items.filter(i => !i.deletedAt && i.zone === zone && !i.parentId && (!i.opt?.here || (i.space ?? null) === space)).sort((a, b) => a.order - b.order);
 export const room = () => (S.space ? byId(S.space)?.room : S.settings.homeRoom) || {};
@@ -114,6 +121,7 @@ export async function addItem(data) {
   await mutateItems(items => {
     if (item.parentId && !byId(item.parentId, items)) item.parentId = null;
     item.order = ((item.zone ? zoneItems(item.zone, items, item.space) : childrenOf(item.parentId, items, item.space)).at(-1)?.order ?? -1) + 1;
+    if (!item.parentId && !item.zone && (item.space ?? null) === S.space) { const pg = here(); if (pg != null) item.pg = pg; }
     items.push(item);
   });
   return item;

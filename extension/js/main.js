@@ -1,5 +1,5 @@
 // Copyright (c) 2026-2027 Cenodude (https://github.com/cenodude/Tilody)
-import { S, load, onChange, mutateItems, updateItem, removeItem, childrenOf, byId, setSettings, addItem, spaces, openSpace, zoneItems, room, setRoom } from './store.js';
+import { S, load, onChange, mutateItems, updateItem, removeItem, childrenOf, byId, setSettings, addItem, spaces, openSpace, zoneItems, room, setRoom, setHere } from './store.js';
 import { h, svg, clamp, calc, letterIcon, safeUrl, looksLikeUrl, uid, inkOn, shortTitle } from './util.js';
 import { t, lang } from './i18n.js';
 import { toast, dialog, ask, showMenu, popover, leave } from './ui.js';
@@ -7,7 +7,7 @@ import { iconEl } from './editor.js';
 import { renderWeather } from './weather.js';
 import { openPad, refreshPad, openTasks } from './pad.js';
 import { statusOf, checkStatus, detectHome, onHome, linkFor, decide } from './status.js';
-import { badgeOf, pollLab, linkOf, upcoming, serviceOf, details, liveOf, liveSig, refreshLive, pollWalls, cfg } from './lab.js';
+import { badgeOf, pollLab, linkOf, upcoming, serviceOf, details, liveOf, liveSig, refreshLive, pollWalls, wallLink, pollCw, cwDetails, usesCw, cfg } from './lab.js';
 import { panel, press, liveRows, bar as pbar, openPeek, hoverPeek, closePeek, movePeek } from './widgets.js';
 import { haFace, haSig, haWidget, haActive, onRedraw, pollHa, tapHa, renderSolar, restHa, runService, haPeek, haRow, ticking, canTap } from './homeassistant.js';
 import { facts, factSig, isHidden, dress, ownCss, pill, pillSig, heading, card, wall, wallSig, listOf, nowArt, onElements, styleOf, wear } from './elements.js';
@@ -42,7 +42,7 @@ function openUrl(url, newTab) {
 }
 // What an element does: its own action, or what it normally does.
 const act = (it, a, el) => { if (a.do === 'none') return; if (a.do === 'url') return openUrl(a.url, S.settings.openIn === 'new'); if (a.do === 'service') return runService(it, a); if (a.do === 'details') return details2(it, el); if (a.do === 'toggle') return it.entity && canTap(it.entity) ? tapHa(it, relab, el) : details2(it, el); };
-const details2 = (it, el) => { const l = serviceOf(it), list = it.type === 'card' ? listOf(it) : []; return it.type === 'ha' ? haPeek(el, it, folderView || document.body) : l ? openPeek(el, livePeek(it, l), { sticky: true }) : list.length ? openPeek(el, () => [h('span', { class: 'lhead' }, h('b', {}, it.title)), liveRows({ rows: list.map(haRow) }, 12)], { every: 1200, sticky: true }) : 0; };
+const details2 = (it, el) => { const l = serviceOf(it), list = it.type === 'card' ? listOf(it) : []; return it.type === 'ha' ? haPeek(el, it, folderView || document.body) : l ? openPeek(el, livePeek(it, l), { sticky: true }) : usesCw(it) ? openPeek(el, cwPeek, { sticky: true }) : list.length ? openPeek(el, () => [h('span', { class: 'lhead' }, h('b', {}, it.title)), liveRows({ rows: list.map(haRow) }, 12)], { every: 1200, sticky: true }) : 0; };
 let tapT = 0;
 function onTap(e, it, el) {
   const o = it.opt; if (o?.dbl) { e.preventDefault(); if (tapT) { clearTimeout(tapT); tapT = 0; return act(it, o.dbl, el); } const keep = { preventDefault() {}, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey }; tapT = setTimeout(() => { tapT = 0; tapNow(keep, it, el); }, 260); return; }
@@ -50,7 +50,7 @@ function onTap(e, it, el) {
 }
 function tapNow(e, it, el) {
   if (it.opt?.tap) { e.preventDefault(); return act(it, it.opt.tap, el); }
-  if (['card', 'head', 'wall'].includes(it.type)) { e.preventDefault(); return it.type === 'card' ? details2(it, el) : 0; }
+  if (['card', 'head', 'wall'].includes(it.type)) { e.preventDefault(); if (it.type === 'wall') { const u = wallLink(it.opt?.src); return u ? openUrl(u, S.settings.openIn === 'new' || e.ctrlKey || e.metaKey) : 0; } return it.type === 'card' ? details2(it, el) : 0; }
   onTileClick(e, it, el);
 }
 function onTileClick(e, it, el) {
@@ -80,6 +80,7 @@ function serviceWidget(it, size, l) {
     right: b?.actions && b.rows.length > 0 && b.actions.map(a => press(a.k, a.icon, a.label, a.run)), body: b && (tall ? liveRows(b, size === 'x' ? 4 : 2) : first?.pct != null && pbar(first.pct)) });
 }
 const plainWide = it => panel({ size: 'w', glyph: iconEl(it.icon), name: it.title, sub: it.url.replace(/^\w+:\/+(www\.)?/, '').replace(/\/$/, '') });
+const cwPeek = async () => { const d = await cwDetails(); return [h('span', { class: 'lhead' }, h('b', {}, 'CrossWatch'), h('span', {}, d.big || '')), d.sub && h('small', { class: 'lsub' }, d.sub), (d.rows.length > 0 || d.big !== t('cwDown')) && liveRows(d, 7), d.url && h('a', { class: 'plink', href: d.url, target: '_blank', rel: 'noreferrer' }, t('cwOpen'))]; };
 // The hover window: the full list, with buttons where the service allows it.
 const livePeek = (it, l) => async again => { const d = await details(l, () => { again(); refreshLive(l, relab); }); return [h('span', { class: 'lhead' }, h('b', {}, it.title), h('span', {}, d.big || ''), d.actions && d.rows.length > 0 && h('span', { class: 'pctl' }, d.actions.map(a => press(a.k, a.icon, a.label, a.run)))), d.sub && h('small', { class: 'lsub' }, d.sub), liveRows(d, 6)]; };
 // A folder shows what is going on inside: a download speed first, otherwise the queues added up.
@@ -227,17 +228,20 @@ function lookAwake() {
 }
 // Headings get a low row of their own; everything after a heading comes under it.
 const HEAD = 46;
+// Every page keeps what is on it: `pg` is the page an element belongs to. What does not fit gets a page of its own right behind it.
+const fixed = () => S.settings.keepPages && !fit.free;
 function pack(items) {
   if (fit.free) { const now = items.map(it => ({ it, free: true })), p = [now]; now.kinds = []; return p; }
   // A page with headings is filled as far as the screen goes, so every heading does not start a page of its own.
   const { cols, ch, avail } = fit, rows = items.some(i => i.type === 'head') ? Math.max(fit.rows, Math.floor(avail / ch)) : fit.rows, pages = []; let used, kinds, r, c, now;
-  const fresh = () => { used = []; kinds = []; r = c = 0; now = []; now.kinds = kinds; pages.push(now); };
+  const close = () => { const left = now && seek(1, 1); if (now) now.spare = left && `${left[0] + 1} / ${left[1] + 1}`; }, fresh = () => { close(); used = []; kinds = []; r = c = 0; now = []; now.kinds = kinds; now.pg = own; pages.push(now); }; let own;
   const fits = (n, k) => { let a = 0, b = 0; for (let i = 0; i <= n; i++) (kinds[i] ?? (i === n ? k : 't')) === 'h' ? b++ : a++; return a <= rows && a * ch + b * HEAD <= avail; };
   const cell = (y, x) => used[y]?.[x], take = (y, x, w, k, kind) => { for (let i = y; i < y + k; i++) { used[i] ??= []; for (let z = 0; z <= i; z++) kinds[z] ??= 't'; kinds[i] = kind; for (let j = x; j < x + w; j++) used[i][j] = true; } };
   const free = (y, x, w, k) => { if (x + w > cols || !fits(y + k - 1, 't')) return false; for (let i = y; i < y + k; i++) { if (kinds[i] === 'h') return false; for (let j = x; j < x + w; j++) if (cell(i, j)) return false; } return true; };
   const seek = (w, k) => { for (let y = r; y < kinds.length + 1; y++) for (let x = y === r ? c : 0; x < cols; x++) if (free(y, x, w, k)) return [y, x]; return null; };
   fresh();
   for (const [n, it] of items.entries()) {
+    if (fixed() && it.pg != null && it.pg !== own) { own = it.pg; if (now.length) fresh(); else now.pg = own; }
     if (it.type === 'head') {
       const w = Math.min(cols, dim(sizeOf(it))[0] > 1 ? dim(sizeOf(it))[0] : cols);
       if (!(kinds[r] === 'h' && c + w <= cols && !cell(r, c))) { let y = used.length; const next = items.slice(n + 1).find(i => i.type !== 'head'), need = next ? dim(sizeOf(next))[1] : 0, tall = kinds.filter(k => k === 't').length; if (y && !(tall + need <= rows && (tall + need) * ch + (y - tall + 1) * HEAD <= avail)) { fresh(); y = 0; } r = y; c = 0; }
@@ -247,7 +251,9 @@ function pack(items) {
     [r, c] = at; take(r, c, w, k, 't');
     now.push({ it, area: `${r + 1} / ${c + 1} / span ${k} / span ${w}` });
   }
-  const left = seek(1, 1); pages.spare = left && `${left[0] + 1} / ${left[1] + 1}`;
+  close();
+  // While something is dragged there is one empty page at the end to drop it on.
+  if (drag && fixed() && !folderView && now.length && !(now.length === 1 && now[0].it.id === drag.id)) { own = (own ?? 0) + 1; fresh(); close(); now.extra = true; }
   return pages;
 }
 const seen = items => editing || drag ? items : items.filter(i => !isHidden(i)); // hidden by a rule: only visible while editing
@@ -265,11 +271,45 @@ function findSpots() {
   let lost = 0;   spots = new Map(); if (!fit.free) return; const all = childrenOf(null, live()), taken = all.filter(i => i.pos).map(i => { const p = spotOf(i), [w, k] = sizeIn(i); return [p.x, p.y, w, k]; });
   for (const it of all) { if (it.pos) continue; const [w, k] = sizeIn(it); let hit = null; for (let y = 0; !hit && y + k <= Math.max(fit.h, k); y += fit.ch / 2) for (let x = 0; x + w <= Math.max(fit.w, w); x += fit.cw / 2) if (!taken.some(b => x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + k > b[1])) { hit = [x, y]; break; } hit ||= [Math.max(0, fit.w - w - 26 * lost++), Math.max(0, fit.h - k)]; taken.push([...hit, w, k]); spots.set(it.id, { x: Math.round(hit[0] / fit.k), y: Math.round(hit[1] / fit.k) }); }
 }
+const pgOf = (n, items = live()) => layout(items)[n]?.pg;
+// Writes down which page everything is on. Pages are only split on a screen that is at least as large as the one they were made on.
+const nearFull = () => innerWidth >= screen.availWidth * .88 && innerHeight >= screen.availHeight * .7, owner = () => nearFull() && fit.cols * fit.rows >= (room().cap || 0);
+const shifty = i => i.auto || i.opt?.rules?.some(r => r.hide); // changes size or comes and goes by itself
+function paged(all, page) { // all: the elements of one space, in order. Gives [element, page] for each of them.
+  const p = page || pack(all), out = []; let n = -1, loose = false;
+  for (let k = 0; k < p.length; k++) {
+    const now = p[k], over = k > 0 && now.pg != null && now.pg === p[k - 1].pg;
+    if (over && loose) { now.forEach(x => out.push([x.it, n])); continue; } // it may shrink again, so leave it
+    const next = p[k + 1]; if (over && next && next.pg !== now.pg && !next.extra) { const both = [...next, ...now].map(x => ({ ...x.it, pg: undefined })); if (pack(both).filter(x => !x.extra).length === 1) { p[k + 1] = Object.assign([...next, ...now], { pg: next.pg }); continue; } }
+    n++; loose = now.some(x => shifty(x.it)); now.forEach(x => out.push([x.it, n]));
+  }
+  return out;
+}
+// Before a change: everything that has no page yet gets the one it is on.
+function stamp(items) {
+  if (!fixed()) return items; const all = childrenOf(null, items), last = Math.max(0, ...all.map(i => i.pg ?? 0)), none = all.every(i => i.pg == null);
+  if (none && owner()) paged(all).forEach(([i, n]) => { i.pg = n; }); else for (const i of all) i.pg ??= last;
+  return items;
+}
+// After a change: keeps the page numbers tidy. Runs by itself and changes nothing you can see.
+let silent = 0, keepT = 0, pressed = false; for (const [k, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false], ['touchstart', true], ['touchend', false], ['touchcancel', false]]) addEventListener(k, () => { pressed = v; }, { capture: true, passive: true });
+function keepPages() {
+  clearTimeout(keepT); keepT = setTimeout(async () => {
+    if (swipe || pressed || folderView || document.querySelector('.menu,dialog[open]')) return keepPages(); // not under your finger
+    if (drag || trial || editing || document.hidden || !fixed() || !owner() || S.settings.minimal) return;
+    const all = childrenOf(null), none = all.every(i => i.pg == null), p = pack(all); if (none && p.length < 2) return;
+    const to = new Map(paged(all, p).map(([i, n], k) => [i.id, [n, k]])), space = S.space, cap = fit.cols * fit.rows;
+    if (all.some(i => i.pg !== to.get(i.id)[0])) { silent++; await mutateItems(l => { const now = Date.now(); for (const i of childrenOf(null, l, space)) { const x = to.get(i.id); if (x && i.pg !== x[0]) Object.assign(i, { pg: x[0], order: x[1], updatedAt: now }); else if (x) i.order = x[1]; } }); }
+    if (space === S.space && cap > (room().cap || 0)) { silent++; await setRoom({ cap }); }
+  }, 2500); // in a quiet moment
+}
 const pageOf = (id, p = layout()) => p.findIndex(x => x.some(y => y.it.id === id));
+setHere(() => { if (!fixed() || !fit.cols) return undefined; const p = layout(); return p.length > 1 || p[0]?.pg != null ? p[page]?.spare ? p[page].pg : undefined : undefined; });
 // Puts the dragged item last on a page, without pushing it over the edge.
 function toPageEnd(id, n) {
-  const rest = pack(childrenOf(null, work).filter(i => i.id !== id)); let at = rest.slice(0, n + 1).reduce((k, p) => k + p.length, 0);
-  do moveTo(work, id, null, at); while (pageOf(id) > n && at-- > 0);
+  const rest = pack(childrenOf(null, work).filter(i => i.id !== id)), pg = rest[Math.min(n, rest.length - 1)]?.pg; let at = rest.slice(0, n + 1).reduce((k, p) => k + p.length, 0);
+  const from = rest.slice(0, n).reduce((k, p) => k + p.length, 0); // on a full page the last one makes room
+  do moveTo(work, id, null, at, undefined, fixed() ? pg : undefined); while (pageOf(id) > n && at-- > (fixed() ? from : 0));
 }
 let topWas = 0; const footRoom = () => zoneItems('foot').length && !S.settings.minimal ? 52 : 0;
 function measure() {
@@ -295,8 +335,8 @@ function measure() {
 // The style of the page: a ready-made one, or the user's own with changes on top.
 let styleSig = '';
 function applyStyle() {
-  const id = room().style || S.settings.style, own = styleOf(id), base = own ? own.base : id.startsWith('own-') ? 'glass' : id, look = { ...own?.look, ...(!room().style && S.settings.base) }, sig = JSON.stringify([base, look, eco()]); if (sig === styleSig) return; styleSig = sig;
-  root.dataset.style = base; root.classList.toggle('eco', eco()); const st = root.style;
+  const id = room().style || S.settings.style, own = styleOf(id), base = own ? own.base : id.startsWith('own-') ? 'glass' : id, look = { ...own?.look, ...(!room().style && S.settings.base) }, sig = JSON.stringify([base, look, eco(), S.settings.frost]); if (sig === styleSig) return; styleSig = sig;
+  root.dataset.style = base; root.classList.toggle('eco', eco()); root.classList.toggle('frost', S.settings.frost); const st = root.style;
   for (const p of ['--e-bg', '--e-line', '--e-ink', '--e-lw', '--e-r', '--e-sh', '--fs', '--s-o']) st.removeProperty(p); for (const c of ['own-bg', 'own-ink', 'own-line', 'own-r', 'own-sh']) root.classList.remove('s-' + c);
   const probe = document.createElement('i'); wear(probe, look); for (const p of ['--e-bg', '--e-line', '--e-ink', '--e-lw', '--e-r', '--e-sh', '--fs']) { const v = probe.style.getPropertyValue(p); if (v) st.setProperty(p, v); } for (const c of probe.classList) root.classList.add('s-' + c); if (look.o != null) st.setProperty('--s-o', look.o / 100);
 }
@@ -346,7 +386,7 @@ function renderGrid(animate) {
   }
   grid.className = 'grid' + (fit.free ? ' free' : '');
   const kinds = all[page].kinds, low = kinds.includes('h'); grid.style.gridTemplateRows = low ? kinds.map(k => (k === 'h' ? HEAD : fit.ch) + 'px').join(' ') : ''; const high = all.some(p => p.kinds.includes('h')) ? Math.max(...all.map(p => p.kinds.reduce((n, k) => n + (k === 'h' ? HEAD : fit.ch), 0))) : 0; grid.style.height = fit.free ? fit.h + 'px' : high ? Math.max(fit.rows * fit.ch, high) + 'px' : '';
-  if (page === pages - 1 && all.spare && !fit.free && !drag && !selecting) { const a = addTile(); a.style.gridArea = all.spare; els.push(a); }
+  if ((fixed() || page === pages - 1) && all[page].spare && !fit.free && !drag && !selecting) { const a = addTile(); a.style.gridArea = all[page].spare; els.push(a); }
   for (const e of els) e.classList.toggle('sel', sel.has(e.dataset.id));
   const put = () => { const have = [...grid.children]; if (have.length !== els.length || have.some((e, i) => e !== els[i])) grid.replaceChildren(...els); };
   const f = document.activeElement, fk = f?.dataset?.k, fid = fk && f.closest('.tile')?.dataset.id; animate ? flip(grid, put) : put();
@@ -354,7 +394,7 @@ function renderGrid(animate) {
   if (f?.isConnected && f !== document.activeElement && grid.contains(f)) f.focus();
   $('dots').replaceChildren(...(pages > 1 ? dotsAround(pages).map(i => h('button', { type: 'button', 'aria-label': t('page', { n: i + 1 }), 'aria-current': i === page ? 'page' : null, onclick: () => goPage(i) })) : []));
   settle(fit.free ? fit.h + 36 : Math.max(fit.rows * fit.ch, high));
-  if (!drag) scan(show);
+  if (!drag) scan(show); keepPages();
   for (const id of cache.keys()) if (!byId(id, live())) cache.delete(id);
   editing?.after();
 }
@@ -381,23 +421,25 @@ function goPage(i, dx = 0) {
 function warm() { if (fit.free) return; const all = layout(S.items); for (const p of [page - 1, page + 1]) all[p]?.forEach(x => tile(x.it)); }
 
 // ---------- Order ----------
-function moveTo(items, id, parentId, index, zone) {
+function moveTo(items, id, parentId, index, zone, pg) { // pg: the page it goes to; otherwise that of its neighbours, and on an edge the page you are looking at
   const it = byId(id, items); if (parentId === null) it.space = S.space;
   const sib = (zone ? zoneItems(zone, items) : childrenOf(parentId, items)).filter(i => i.id !== id);
-  it.parentId = parentId; if (zone) it.zone = zone; else delete it.zone; sib.splice(clamp(index, 0, sib.length), 0, it); sib.forEach((x, i) => { x.order = i; });
+  it.parentId = parentId; if (zone) it.zone = zone; else delete it.zone; index = clamp(index, 0, sib.length);
+  if (parentId || zone) delete it.pg; else if (fixed()) { const near = [sib[index - 1]?.pg, sib[index]?.pg], seen = near[0] !== near[1] ? pgOf(page, items) : near[0]; it.pg = pg ?? (near.includes(seen) ? seen : near[0] ?? near[1]); if (it.pg == null) delete it.pg; }
+  sib.splice(index, 0, it); sib.forEach((x, i) => { x.order = i; });
 }
 let undoLast = null;
 async function undo() { const f = undoLast; undoLast = null; if (f) { await f(); return true; } }
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 // Every move can be taken back: from the message, or with Ctrl+Z.
 function remember(next) {
-  const was = new Map(S.items.map(i => [i.id, [i.order, i.parentId ?? null, i.space ?? null, i.deletedAt ?? null, i.zone, i.pos]])), made = next.filter(i => !was.has(i.id)).map(i => i.id);
+  const was = new Map(S.items.map(i => [i.id, [i.order, i.parentId ?? null, i.space ?? null, i.deletedAt ?? null, i.zone, i.pos, i.pg]])), made = next.filter(i => !was.has(i.id)).map(i => i.id);
   undoLast = () => mutateItems(items => {
     const now = Date.now();
     for (const i of items) {
       if (made.includes(i.id)) { Object.assign(i, { deletedAt: now, updatedAt: now }); continue; }
-      const o = was.get(i.id); if (!o || (i.order === o[0] && (i.parentId ?? null) === o[1] && (i.space ?? null) === o[2] && (i.deletedAt ?? null) === o[3] && i.zone === o[4] && same(i.pos, o[5]))) continue;
-      if (i.type !== 'space') Object.assign(i, { order: o[0], parentId: o[1], space: o[2], deletedAt: o[3], zone: o[4], pos: o[5], updatedAt: now });
+      const o = was.get(i.id); if (!o || (i.order === o[0] && (i.parentId ?? null) === o[1] && (i.space ?? null) === o[2] && (i.deletedAt ?? null) === o[3] && i.zone === o[4] && same(i.pos, o[5]) && i.pg === o[6])) continue;
+      if (i.type !== 'space') Object.assign(i, { order: o[0], parentId: o[1], space: o[2], deletedAt: o[3], zone: o[4], pos: o[5], pg: o[6], updatedAt: now });
     }
   });
 }
@@ -408,7 +450,7 @@ async function commit(next) {
     for (const w of next) {
       const c = items.find(i => i.id === w.id);
       if (!c) items.push(w);
-      else if (!c.deletedAt && (c.order !== w.order || (c.parentId ?? null) !== (w.parentId ?? null) || (c.space ?? null) !== (w.space ?? null) || c.zone !== w.zone || !same(c.pos, w.pos))) Object.assign(c, { order: w.order, parentId: w.parentId, space: w.space ?? null, zone: w.zone, pos: w.pos, updatedAt: now });
+      else if (!c.deletedAt && (c.order !== w.order || (c.parentId ?? null) !== (w.parentId ?? null) || (c.space ?? null) !== (w.space ?? null) || c.zone !== w.zone || c.pg !== w.pg || !same(c.pos, w.pos))) Object.assign(c, { order: w.order, parentId: w.parentId, space: w.space ?? null, zone: w.zone, pos: w.pos, pg: w.pg, updatedAt: now });
     }
     tidy(items, next);
   });
@@ -424,7 +466,7 @@ function tidy(items, next) {
     Object.assign(f, { deletedAt: now, updatedAt: now });
   }
 }
-const clone = () => { const c = structuredClone(S.items); c.touched = new Set(); return c; };
+const clone = () => { const c = structuredClone(S.items); c.touched = new Set(); return stamp(c); };
 async function place(id, parentId) { // from the menu
   const n = clone(), from = byId(id, n).parentId; if (from) n.touched.add(from);
   moveTo(n, id, parentId, 1e6); await commit(n);
@@ -624,7 +666,7 @@ const offerUndo = text => { if (!editing) toast(text, t('undo'), undo); };
 async function sendTo(ids, space, n = clone()) {
   for (const id of [ids].flat()) {
     const it = byId(id, n); if (!it) continue; if (it.parentId) n.touched.add(it.parentId);
-    delete it.zone; delete it.pos; it.parentId = null; it.space = space; it.order = (childrenOf(null, n, space).filter(i => i.id !== id).at(-1)?.order ?? -1) + 1;
+    delete it.zone; delete it.pos; delete it.pg; it.parentId = null; it.space = space; it.order = (childrenOf(null, n, space).filter(i => i.id !== id).at(-1)?.order ?? -1) + 1;
   }
   await commit(n); renderGrid(true); folderView?.draw(true);
   offerUndo(t('movedTo', { n: spaceName(space) }));
@@ -708,6 +750,13 @@ async function moveSel(parentId, make) {
   await commit(n); stopSelect(); renderGrid(true);
   if (make) openFolder(parentId, true); else offerUndo(t('putIn', { n: byId(parentId)?.title || '' }));
 }
+// Puts elements on another page: an existing one, or a new one at the end.
+async function toPage(ids, n) {
+  const c = clone(), all = childrenOf(null, c), last = Math.max(0, ...all.map(i => i.pg ?? 0)), p = layout(c), pg = n < p.length ? p[n].pg ?? n : last + 1;
+  for (const x of ids) { const it = byId(x, c); if (!it) continue; if (it.parentId) c.touched.add(it.parentId); const rest = childrenOf(null, c).filter(i => i.id !== x); moveTo(c, x, null, rest.filter(i => (i.pg ?? last) <= pg).length, undefined, pg); }
+  await commit(c); folderView?.close(); const to = pageOf(ids[0]); if (to >= 0 && to !== page) goPage(to); else renderGrid(true); offerUndo(t('putIn', { n: t('page', { n: to + 1 }) }));
+}
+const pageList = (ids, here) => { if (!fixed()) return []; const n = pageCount(), alone = n > 1 && here != null && layout()[here]?.length <= ids.length; return [...Array.from({ length: n }, (_, k) => k !== here && { label: t('page', { n: k + 1 }), icon: 'page', run: () => toPage(ids, k) }), !alone && { label: t('newPage'), icon: 'page', run: () => toPage(ids, n) }].filter(Boolean); };
 let bar = null;
 function drawBar() {
   if (!selecting) { bar?.classList.add('out'); const b = bar; bar = null; return void setTimeout(() => b?.remove(), 180); }
@@ -715,7 +764,7 @@ function drawBar() {
   const menu = (e, list) => { const r = e.currentTarget.getBoundingClientRect(); showMenu(r.left, r.top - 12, list.filter(Boolean)); };
   const folders = childrenOf(null).filter(i => i.type === 'folder' && !sel.has(i.id)), rooms = [null, ...spaces().map(x => x.id)].filter(x => x !== S.space);
   bar.replaceChildren(h('b', {}, t('nSelected', { n: sel.size })),
-    h('button', { type: 'button', onclick: e => menu(e, [{ head: t('moveTo') }, ...folders.map(f => ({ label: f.title, run: () => moveSel(f.id) })), { label: t('newFolder'), run: () => moveSel(null, true) }, ...rooms.map(x => ({ label: t('spaceIs', { n: spaceName(x) }), run: async () => { const ids = [...sel]; stopSelect(); await sendTo(ids, x); } }))]) }, t('moveTo')),
+    h('button', { type: 'button', onclick: e => menu(e, [{ head: t('moveTo') }, ...pageList([...sel], page), ...folders.map(f => ({ label: f.title, run: () => moveSel(f.id) })), { label: t('newFolder'), run: () => moveSel(null, true) }, ...rooms.map(x => ({ label: t('spaceIs', { n: spaceName(x) }), run: async () => { const ids = [...sel]; stopSelect(); await sendTo(ids, x); } }))]) }, t('moveTo')),
     h('button', { type: 'button', onclick: async () => { const ids = [...sel], back = []; stopSelect(); for (const x of ids) back.push(await removeItem(x)); undoLast = async () => { for (const f of back) await f(); }; offerUndo(t('deletedMany', { n: ids.length })); } }, t('del')),
     h('button', { type: 'button', class: 'main', onclick: stopSelect }, t('done')));
 }
@@ -725,7 +774,7 @@ function moveMenu(it) {
   const go = (zone, n) => async () => { const c = clone(); if (byId(it.id, c).parentId) c.touched.add(byId(it.id, c).parentId); moveTo(c, it.id, null, 1e6, zone); await commit(c); renderGrid(true); folderView?.draw(true); offerUndo(t('putIn', { n })); };
   const pills = ['link', 'ha', 'card', 'folder'].includes(it.type), fold = ['link', 'ha'].includes(it.type), folders = fold ? childrenOf(null).filter(i => i.type === 'folder' && i.id !== it.parentId) : [], rooms = [null, ...spaces().map(x => x.id)].filter(x => x !== S.space);
   const list = [pills && { head: t('theBar') }, pills && it.zone !== 'bar' && { label: t('barTop'), icon: 'barup', run: go('bar', t('theBar')) }, pills && it.zone !== 'foot' && { label: t('barFoot'), icon: 'bardown', run: go('foot', t('theBar')) },
-    (it.zone || it.parentId) && '-', (it.zone || it.parentId) && { label: t('toPage'), icon: 'page', run: () => it.zone ? go(undefined, t('home'))() : place(it.id, null) },
+    (it.zone || it.parentId) && '-', ...(fixed() ? [!(it.zone || it.parentId) && '-', { head: t('pages') }, ...pageList([it.id], it.zone || it.parentId ? null : pageOf(it.id))] : [(it.zone || it.parentId) && { label: t('toPage'), icon: 'page', run: () => it.zone ? go(undefined, t('home'))() : place(it.id, null) }]),
     fold && '-', fold && { head: t('folders') }, ...folders.map(f => ({ label: f.title, icon: 'folder', run: () => place(it.id, f.id) })), fold && { label: t('newFolder'), icon: 'newfolder', run: () => { folderView?.close(); toNewFolder(it.id); } },
     rooms.length > 0 && '-', rooms.length > 0 && { head: t('spaces') }, ...rooms.map(x => ({ label: spaceName(x), icon: 'space', run: () => sendTo(it.id, x) }))].filter(Boolean);
   while (list[0] === '-') list.shift(); return list.length > 0 && { label: t('moveTo'), icon: 'move', sub: list };
@@ -833,7 +882,7 @@ function redrawSome(devices) {
 }
 function redraw() { const grew = lookAwake(); for (const [id, c] of cache) { const it = byId(id); if (it && c.el.classList.contains('tile') && c.el.querySelector('.ico')) mark(c.el, statusOf(it)); } renderGrid(grew); folderView?.draw(); renderSolar($('solar')); if (S.settings.solarChip === false) $('solar').hidden = true; followArt(); tickTimers(); }
 let secT = 0; const tickTimers = () => { const l = secT || document.hidden ? [] : ticking(); if (l.length) secT = setTimeout(() => { secT = 0; relab(l); }, 1000); };
-function lab(force) { if (document.hidden) return; if (lookAwake()) renderGrid(true); pollLab(force, relab); pollHa(relab, force); pollWalls(relab); detectHome(); followArt(); }
+function lab(force) { if (document.hidden) return; if (lookAwake()) renderGrid(true); pollLab(force, relab); pollHa(relab, force); pollWalls(relab); pollCw(relab); detectHome(); followArt(); }
 // The background takes on the picture and colour of what is playing. Off unless switched on.
 let artOn = null;
 function followArt() {
@@ -841,7 +890,7 @@ function followArt() {
   root.classList.toggle('arty', !!a); if (!a) { root.style.removeProperty('--art'); setTimeout(() => { if (!artOn) box.style.backgroundImage = ''; }, 900); return applyBackground(); }
   box.style.backgroundImage = `url("${a.url}")`; root.style.setProperty('--art', a.tone); root.style.setProperty('--tint', `color-mix(in oklab,${a.tone} 30%,#0f0d14)`);
 }
-addEventListener('tilody:bg', () => { artOn = undefined; setTimeout(followArt); });
+addEventListener('tilody:bg', () => { if (!artOn) return; artOn = undefined; setTimeout(followArt); }); // only when a picture has to go back on top; otherwise these two would call each other forever
 let beat = 0; const heart = on => { clearInterval(beat); beat = on ? setInterval(lab, 5000) : 0; };
 onHome(relab); heart(!document.hidden);
 async function openSoon(btn) {
@@ -981,6 +1030,8 @@ async function startEdit(id) {
   editing = openEditor({ sel, grid, root, clone, commit, moveTo, duplicate, removeItem, byId, tile: x => cache.get(x)?.el, renderAll, renderGrid, relab, addHa, pickHa, editDialog, addTile, canSize, dim, sizeOf, setEco, spots: () => spots, fit: () => fit, lab, page: n => { page = n; }, pageOf, leaveEdit: () => { editing = null; sel.clear(); document.body.classList.remove('editing'); renderAll(true); syncSoon(1500); } });
   starting = false; document.body.classList.add('editing'); renderAll(); wave(document.querySelectorAll('#grid .tile[data-id]:not(.sel),.zone .pill'), innerWidth, 0); if (id) editing.pick(id);
 }
+// Starts over: everything flows on without gaps, and the pages are fixed again after that.
+addEventListener('tilody:fill', async () => { const c = clone(); childrenOf(null, c).forEach((i, k) => { i.order = k; }); for (const i of childrenOf(null, c)) delete i.pg; await commit(c); page = 0; renderGrid(true); offerUndo(t('filled')); });
 addEventListener('tilody:edit', e => startEdit(e.detail));
 await load();
 renderAll();
@@ -988,6 +1039,7 @@ initTimer(msg => toast(msg, null, null, 10000));
 document.body.classList.add('ready');
 let lookWas = JSON.stringify([S.settings.style, S.settings.theme, S.settings.scene, S.settings.photo, S.settings.bgSource, S.settings.folderStyle, S.settings.shape, S.settings.minimal, S.settings.homeRoom]);
 onChange(keys => {
+  if (silent) { silent--; maybeSync(4000); return; } // only page numbers were written down, nothing looks different
   editing?.changed(keys);
   if (drag) return;
   const look = JSON.stringify([S.settings.style, S.settings.theme, S.settings.scene, S.settings.photo, S.settings.bgSource, S.settings.folderStyle, S.settings.shape, S.settings.minimal, S.settings.homeRoom]), other = look !== lookWas; lookWas = look;

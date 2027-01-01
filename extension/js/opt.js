@@ -28,7 +28,7 @@ export function cleanCss(css) {
 export function cleanOpt(o) {
   if (!o || typeof o !== 'object') return undefined;
   const rules = Array.isArray(o.rules) ? o.rules.slice(0, 20).map(r => r && drop({ if: text(r.if, 400), hide: r.hide === true || undefined, text: text(r.text, 400), look: cleanLook(r.look) })).filter(r => r?.if) : [];
-  return drop({ photo: typeof o.photo === 'boolean' ? o.photo : undefined, noName: o.noName === true || undefined, noState: o.noState === true || undefined, noIcon: o.noIcon === true || undefined, here: o.here === true || undefined, text: text(o.text, 600), second: text(o.second, 600), src: ['soon', 'asks', 'now'].includes(o.src) ? o.src : undefined, img: /^[0-9a-f]{64}$/.test(o.img) ? o.img : undefined,
+  return drop({ photo: typeof o.photo === 'boolean' ? o.photo : undefined, noName: o.noName === true || undefined, noState: o.noState === true || undefined, noIcon: o.noIcon === true || undefined, here: o.here === true || undefined, text: text(o.text, 600), second: text(o.second, 600), src: ['soon', 'asks', 'now', 'continue', 'watchlist'].includes(o.src) ? o.src : undefined, img: /^[0-9a-f]{64}$/.test(o.img) ? o.img : undefined,
     look: cleanLook(o.look), rules: rules.length ? rules : undefined, tap: action(o.tap), hold: action(o.hold), dbl: action(o.dbl), css: cleanCss(o.css) });
 }
 
@@ -37,7 +37,7 @@ export const STYLES = ['glass', 'night', 'clear', 'bold', 'paper'];
 const styleId = v => typeof v === 'string' && (STYLES.includes(v) || /^own-[\w-]{1,40}$/.test(v)) ? v : undefined;
 export function cleanRoom(r) {
   if (!r || typeof r !== 'object') return undefined; const b = r.bg;
-  return drop({ style: styleId(r.style), free: r.free === true || undefined, w: num(r.w, 200, 6000), h: num(r.h, 200, 4000),
+  return drop({ style: styleId(r.style), free: r.free === true || undefined, w: num(r.w, 200, 6000), h: num(r.h, 200, 4000), cap: num(r.cap, 1, 400),
     bg: b && drop({ source: ['scene', 'online', 'photo', 'color'].includes(b.source) ? b.source : undefined, scene: SCENES.includes(b.scene) ? b.scene : undefined, photo: PHOTO_IDS.includes(b.photo) ? b.photo : undefined, color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : undefined, own: text(b.own, 60) }) });
 }
 export const PARTS = ['clock', 'date', 'weather', 'solar', 'bar', 'search'];

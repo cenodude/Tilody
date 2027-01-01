@@ -23,6 +23,7 @@ const FN = {
   default: (c, v, d = '') => v == null || v === '' || v === 'unknown' || v === 'unavailable' ? d : v,
   states: (c, e) => c.get(String(e))?.state ?? 'unknown', name: (c, e) => c.get(String(e ?? c.entity))?.name ?? '',
   attr: (c, a, e) => c.get(String(e ?? c.entity))?.raw?.[String(a)] ?? '', state_attr: (c, e, a) => c.get(String(e))?.raw?.[String(a)] ?? '',
+  crosswatch: (c, k) => c.cw?.(String(k)) ?? '',
   is_state: (c, e, v) => same(c.get(String(e))?.state, v), on: (c, ...l) => l.filter(e => c.isOn(String(e))).length, sum: (c, ...l) => l.reduce((n, e) => n + (num(c.get(String(e))?.state) || 0), 0),
 };
 function parse(src) {
