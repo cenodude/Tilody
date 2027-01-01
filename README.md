@@ -2,11 +2,12 @@
 
 <h1 align="center">Tilody</h1>
 
-<p align="center">A new tab page for Chrome with your shortcuts, folders and Home Assistant devices.</p>
+<p align="center">A new tab page for Chrome with your shortcuts, folders, Home Assistant devices and CrossWatch.</p>
 
 <p align="center">
   <a href="docs/install.md">Install</a> ·
   <a href="docs/home-lab.md">Home lab</a> ·
+  <a href="#crosswatch">CrossWatch</a> ·
   <a href="docs/customise.md">Customise</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="PRIVACY.md">Privacy</a>
@@ -44,9 +45,33 @@ Connect it once and pick your devices from real widgets, sorted by kind and by r
 
 Tilody also talks to Tautulli, SABnzbd, qBittorrent, Seerr, Sonarr, Radarr and Uptime Kuma. That gives you posters of what's coming up, what's playing on Plex, download speeds and which services are down.
 
-Do you use [CrossWatch](https://github.com/cenodude/CrossWatch), my other project? Then you also get **Continue watching**, your **Watchlist** and **Playing now** as posters, from all the servers and trackers you've connected there. Small pills show if it's running, when it last synced and what isn't connected. [Here's how to set it up](docs/home-lab.md#connecting-crosswatch).
-
 ![Posters of upcoming films next to a TV widget](docs/images/posters.webp)
+
+## CrossWatch
+
+[CrossWatch](https://github.com/cenodude/CrossWatch) is my other project. It keeps your media servers and trackers in sync. Connect it to Tilody and everything you've linked there shows up on your new tab page:
+
+- **Playing now**, **Continue watching** and your **Watchlist** as rows of posters.
+- Small pills for the top or bottom bar: whether CrossWatch is running, when it last synced, which service isn't connected and what you watched last.
+
+Tilody only reads from CrossWatch, it never changes anything.
+
+### Create a token
+
+You need CrossWatch 0.17.5 or newer. Tilody signs in with a monitor token, which can look but not change anything.
+
+1. Run this on the machine where CrossWatch runs in Docker. Is your container called something else? Then change the first `crosswatch`.
+
+   ```bash
+   docker exec -it crosswatch cw auth token create --name Tilody --access monitor
+   ```
+
+2. Copy the token right away, it's only shown once.
+3. In Tilody, go to **Settings > Home lab** and choose **CrossWatch**.
+4. Enter the address, for example `http://192.168.1.10:8787`, and paste the token.
+5. Press the pencil, choose **Add element** and pick what you want to see.
+
+A monitor token sees every account in CrossWatch, so also what others at home are watching. Empty lists or missing posters? The [home lab guide](docs/home-lab.md#connecting-crosswatch) has the answers.
 
 ## Styles
 
