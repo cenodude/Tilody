@@ -49,7 +49,7 @@ Tilody also talks to Tautulli, SABnzbd, qBittorrent, Seerr, Sonarr, Radarr and U
 
 ## CrossWatch
 
-[CrossWatch](https://github.com/cenodude/CrossWatch) is my other project. It keeps your media servers and trackers in sync. Connect it to Tilody and everything you've linked there shows up on your new tab page:
+[CrossWatch](https://www.crosswatch.app) is my other project ([source](https://github.com/cenodude/CrossWatch)). It keeps your media servers and trackers in sync. Connect it to Tilody and everything you've linked there shows up on your new tab page:
 
 - **Playing now**, **Continue watching** and your **Watchlist** as rows of posters.
 - Small pills for the top or bottom bar: whether CrossWatch is running, when it last synced, which service isn't connected and what you watched last.
